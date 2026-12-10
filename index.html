@@ -11,6 +11,14 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem('dem_trai_long_v1') || '{}');
+      if (saved && saved.theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <!-- Ambient candlelit background glow & subtle grain -->
@@ -35,6 +43,9 @@
       <div class="topbar-actions">
         <button id="btnTimerToggle" class="pill-btn timer-nav-btn" type="button" title="Đổi nhanh thời gian suy nghĩ">
           <span>⏱</span> <span id="timerNavLabel">45s</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối">
+          ☀
         </button>
         <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
           <span class="icon-sound-on">♪</span>
@@ -262,6 +273,14 @@
         </div>
 
         <div class="divider"></div>
+
+        <div class="field">
+          <span>Giao diện Sáng / Tối</span>
+          <select id="selectTheme">
+            <option value="dark">🌙 Giao diện Tối — Đêm ánh nến</option>
+            <option value="light">☀️ Giao diện Sáng — Giấy kem ấm áp</option>
+          </select>
+        </div>
 
         <div class="field">
           <span>Đồng hồ đếm giờ suy nghĩ</span>

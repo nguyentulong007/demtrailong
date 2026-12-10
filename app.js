@@ -144,6 +144,7 @@
       activePlayer: 0,
       selectedCategory: 'all',
       penaltyMode: 'standard', // 'standard' (1-3 ly) | 'light' (1-2 ly) | 'heavy' (2-3 ly)
+      theme: 'dark', // 'dark' | 'light'
       timerDuration: 45, // 0 = off, or seconds (30 / 45 / 60 / 90)
       autoDrinkOnTimeout: false,
       soundEnabled: true,
@@ -161,12 +162,14 @@
       const parsed = JSON.parse(raw);
       const validModes = ['standard', 'light', 'heavy'];
       const penaltyMode = validModes.includes(parsed.penaltyMode) ? parsed.penaltyMode : 'standard';
+      const theme = parsed.theme === 'light' ? 'light' : 'dark';
       const validTimers = [0, 30, 45, 60, 90];
       const timerDuration = validTimers.includes(parsed.timerDuration) ? parsed.timerDuration : 45;
       return {
         ...createDefaultState(),
         ...parsed,
         penaltyMode,
+        theme,
         timerDuration,
         autoDrinkOnTimeout: Boolean(parsed.autoDrinkOnTimeout),
         customDrinks: Array.isArray(parsed.customDrinks) ? parsed.customDrinks : [],
@@ -211,6 +214,7 @@
   const el = {
     btnTimerToggle: document.getElementById('btnTimerToggle'),
     timerNavLabel: document.getElementById('timerNavLabel'),
+    btnTheme: document.getElementById('btnTheme'),
     btnSound: document.getElementById('btnSound'),
     btnAddCard: document.getElementById('btnAddCard'),
     btnHistory: document.getElementById('btnHistory'),
@@ -268,6 +272,7 @@
     settingsModal: document.getElementById('settingsModal'),
     inputP0: document.getElementById('inputP0'),
     inputP1: document.getElementById('inputP1'),
+    selectTheme: document.getElementById('selectTheme'),
     selectTimerDuration: document.getElementById('selectTimerDuration'),
     checkAutoDrink: document.getElementById('checkAutoDrink'),
     btnSaveSettings: document.getElementById('btnSaveSettings'),
@@ -593,6 +598,29 @@
     el.btnSound.title = sound.enabled ? 'Tắt âm thanh' : 'Bật âm thanh';
   }
 
+  function applyTheme(theme) {
+    const isLight = theme === 'light';
+    if (isLight) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    el.btnTheme.textContent = isLight ? '☾' : '☀';
+    el.btnTheme.title = isLight ? 'Chuyển sang giao diện Tối' : 'Chuyển sang giao diện Sáng';
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'light' ? 'dark' : 'light';
+    saveState();
+    applyTheme(state.theme);
+    sound.playTick();
+    showToast(
+      state.theme === 'light'
+        ? 'Đã chuyển sang giao diện Sáng ấm áp ☀️'
+        : 'Đã chuyển sang giao diện Tối ánh nến 🌙'
+    );
+  }
+
   function renderHistory() {
     el.historyBadge.textContent = state.history.length;
     const totalDrinks = state.players[0].drinks + state.players[1].drinks;
@@ -792,6 +820,7 @@
     el.inputP1.value = state.players[1].name;
     const radio = document.querySelector(`input[name="penaltyMode"][value="${state.penaltyMode}"]`);
     if (radio) radio.checked = true;
+    el.selectTheme.value = state.theme;
     el.selectTimerDuration.value = String(state.timerDuration);
     el.checkAutoDrink.checked = Boolean(state.autoDrinkOnTimeout);
     openModal(el.settingsModal);
@@ -806,13 +835,13 @@
 
     state.players[0].name = n0;
     state.players[1].name = n1;
-    if (selectedMode) {
-      state.penaltyMode = selectedMode.value;
-    }
+    state.penaltyMode = selectedMode ? selectedMode.value : state.penaltyMode;
+    state.theme = el.selectTheme.value === 'light' ? 'light' : 'dark';
     state.timerDuration = newDuration;
     state.autoDrinkOnTimeout = Boolean(el.checkAutoDrink.checked);
 
     saveState();
+    applyTheme(state.theme);
     renderPlayers();
     renderDeckMeta();
     renderTimerNav();
@@ -918,6 +947,8 @@
     }
   });
 
+  el.btnTheme.addEventListener('click', toggleTheme);
+
   el.btnSound.addEventListener('click', () => {
     sound.enabled = !sound.enabled;
     state.soundEnabled = sound.enabled;
@@ -1015,6 +1046,7 @@
   });
 
   // --- Initial Render ---
+  applyTheme(state.theme);
   renderPlayers();
   renderCategories();
   renderDeckMeta();
