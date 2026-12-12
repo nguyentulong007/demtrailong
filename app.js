@@ -162,7 +162,8 @@
       const parsed = JSON.parse(raw);
       const validModes = ['standard', 'light', 'heavy'];
       const penaltyMode = validModes.includes(parsed.penaltyMode) ? parsed.penaltyMode : 'standard';
-      const theme = parsed.theme === 'light' ? 'light' : 'dark';
+      const sharedTheme = localStorage.getItem('dem_shared_theme');
+      const theme = (sharedTheme || parsed.theme) === 'light' ? 'light' : 'dark';
       const validTimers = [0, 30, 45, 60, 90];
       const timerDuration = validTimers.includes(parsed.timerDuration) ? parsed.timerDuration : 45;
       return {
@@ -605,6 +606,9 @@
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
+    try {
+      localStorage.setItem('dem_shared_theme', isLight ? 'light' : 'dark');
+    } catch {}
     el.btnTheme.textContent = isLight ? '☾' : '☀';
     el.btnTheme.title = isLight ? 'Chuyển sang giao diện Tối' : 'Chuyển sang giao diện Sáng';
   }

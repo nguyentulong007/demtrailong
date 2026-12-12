@@ -13,8 +13,10 @@
   <link rel="stylesheet" href="styles.css" />
   <script>
     try {
+      var sharedTheme = localStorage.getItem('dem_shared_theme');
       var saved = JSON.parse(localStorage.getItem('dem_trai_long_v1') || '{}');
-      if (saved && saved.theme === 'light') {
+      var activeTheme = sharedTheme || (saved && saved.theme);
+      if (activeTheme === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
       }
     } catch (e) {}
@@ -61,6 +63,16 @@
         </button>
       </div>
     </header>
+
+    <!-- Mode Switcher (Cặp Đôi / Hội Nhậu) -->
+    <nav class="mode-switcher" aria-label="Chọn chế độ chơi">
+      <a href="index.html" class="mode-link active" aria-current="page">
+        <span>♡</span> Cặp Đôi · Đêm Trải Lòng
+      </a>
+      <a href="nhau.html" class="mode-link">
+        <span>🍻</span> Hội Nhậu · Đêm Cạn Ly
+      </a>
+    </nav>
 
     <!-- Couple Scoreboard / Turn Strip -->
     <section class="couple-bar" aria-label="Thông tin lượt chơi của hai người">

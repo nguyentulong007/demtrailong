@@ -1748,6 +1748,325 @@ kbd {
   box-shadow: 0 12px 28px rgba(42, 18, 28, 0.28);
 }
 
+/* ==========================================================================
+   Mode Switcher & Party Group Mode ("Đêm Cạn Ly")
+   ========================================================================== */
+
+.mode-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(25, 11, 18, 0.72);
+  border: 1px solid rgba(229, 195, 145, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.mode-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.22s ease;
+  text-align: center;
+}
+
+.mode-link:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mode-link.active {
+  background: linear-gradient(135deg, rgba(196, 54, 88, 0.36), rgba(229, 195, 145, 0.2));
+  color: var(--gold);
+  border: 1px solid rgba(229, 195, 145, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='light'] .mode-switcher {
+  background: rgba(255, 251, 247, 0.86);
+  border-color: rgba(155, 97, 56, 0.22);
+}
+
+[data-theme='light'] .mode-link.active {
+  background: linear-gradient(135deg, rgba(184, 55, 89, 0.14), rgba(140, 90, 43, 0.14));
+  color: var(--rose-deep);
+  border-color: rgba(184, 55, 89, 0.35);
+  box-shadow: 0 4px 12px rgba(156, 43, 73, 0.1);
+}
+
+/* Party Mode — Warm Amber Pub & Vibrant Coral Accent */
+body.party-mode {
+  --gold: #f5c469;
+  --gold-soft: rgba(245, 196, 105, 0.26);
+  --gold-line: rgba(245, 196, 105, 0.36);
+  --rose: #ff7a59;
+  --rose-deep: #d94e34;
+  --wine-bright: #e85a3a;
+  --surface-card: linear-gradient(155deg, #271812 0%, #170e0b 58%, #100908 100%);
+  --surface-back: radial-gradient(circle at 50% 35%, #3d2415 0%, #21120c 62%, #120907 100%);
+}
+
+body.party-mode .ambient-bg {
+  background: radial-gradient(ellipse at 50% 0%, #2d1a0f 0%, #120b09 56%, #090605 100%);
+}
+
+body.party-mode .glow-1 {
+  background: radial-gradient(circle, rgba(235, 126, 46, 0.52) 0%, transparent 70%);
+}
+
+body.party-mode .glow-2 {
+  background: radial-gradient(circle, rgba(214, 67, 58, 0.44) 0%, transparent 70%);
+}
+
+body.party-mode .glow-3 {
+  background: radial-gradient(circle, rgba(245, 196, 105, 0.24) 0%, transparent 70%);
+}
+
+body.party-mode .mode-link.active {
+  background: linear-gradient(135deg, rgba(232, 90, 58, 0.36), rgba(245, 196, 105, 0.22));
+  border-color: rgba(245, 196, 105, 0.55);
+  color: #ffd98e;
+}
+
+body.party-mode .btn-wine {
+  background: linear-gradient(135deg, #e86a33 0%, #b83722 100%);
+  box-shadow: 0 10px 24px rgba(232, 106, 51, 0.34);
+}
+
+body.party-mode .fate-box {
+  background: linear-gradient(145deg, rgba(232, 106, 51, 0.22), rgba(22, 12, 9, 0.88));
+  border-color: rgba(245, 196, 105, 0.36);
+}
+
+[data-theme='light'] body.party-mode {
+  --gold: #a65e14;
+  --gold-soft: rgba(166, 94, 20, 0.22);
+  --gold-line: rgba(186, 107, 29, 0.34);
+  --rose: #d4522a;
+  --rose-deep: #b33b1a;
+  --wine-bright: #d4522a;
+  --surface-card: linear-gradient(155deg, #fffefb 0%, #fdf5ea 62%, #f8ebd9 100%);
+  --surface-back: radial-gradient(circle at 50% 35%, #fffbf4 0%, #f8e6ce 62%, #eed4b4 100%);
+}
+
+[data-theme='light'] body.party-mode .ambient-bg {
+  background: radial-gradient(ellipse at 50% 0%, #fffbf3 0%, #f7ebdc 58%, #efe0ce 100%);
+}
+
+[data-theme='light'] body.party-mode .glow-1 {
+  background: radial-gradient(circle, rgba(245, 168, 76, 0.38) 0%, transparent 70%);
+}
+
+[data-theme='light'] body.party-mode .glow-2 {
+  background: radial-gradient(circle, rgba(235, 118, 86, 0.34) 0%, transparent 70%);
+}
+
+[data-theme='light'] body.party-mode .mode-link.active {
+  background: linear-gradient(135deg, rgba(212, 82, 42, 0.14), rgba(245, 196, 105, 0.24));
+  color: #a83718;
+  border-color: rgba(212, 82, 42, 0.38);
+}
+
+[data-theme='light'] body.party-mode .fate-box {
+  background: linear-gradient(145deg, rgba(232, 106, 51, 0.1), rgba(255, 250, 243, 0.96));
+  border-color: rgba(212, 82, 42, 0.3);
+}
+
+[data-theme='light'] body.party-mode .btn-primary {
+  background: linear-gradient(135deg, #c95626 0%, #9c3816 100%);
+}
+
+/* Multi-player Group Bar (Hội Nhậu) */
+.group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.group-turn-info {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.group-turn-info strong {
+  color: var(--gold);
+}
+
+.group-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold-soft);
+  background: rgba(34, 18, 12, 0.72);
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.18s ease;
+}
+
+.mini-pill-btn:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+  background: rgba(54, 29, 19, 0.9);
+}
+
+[data-theme='light'] .mini-pill-btn {
+  background: rgba(255, 252, 248, 0.9);
+  color: var(--rose-deep);
+  border-color: rgba(186, 107, 29, 0.3);
+}
+
+.group-roster {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+
+.group-roster::-webkit-scrollbar {
+  display: none;
+}
+
+.group-player-card {
+  flex: 0 0 auto;
+  min-width: 126px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 196, 105, 0.18);
+  background: rgba(30, 17, 13, 0.65);
+  backdrop-filter: blur(10px);
+  text-align: left;
+  transition: all 0.22s ease;
+}
+
+.group-player-card:hover {
+  border-color: rgba(245, 196, 105, 0.45);
+}
+
+.group-player-card.active {
+  background: linear-gradient(135deg, rgba(232, 106, 51, 0.3), rgba(40, 22, 15, 0.92));
+  border-color: var(--gold);
+  box-shadow: 0 8px 22px rgba(232, 106, 51, 0.24);
+  transform: translateY(-1px);
+}
+
+.group-player-card.active .turn-dot {
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+[data-theme='light'] .group-player-card {
+  background: rgba(255, 252, 248, 0.85);
+  border-color: rgba(186, 107, 29, 0.2);
+}
+
+[data-theme='light'] .group-player-card.active {
+  background: linear-gradient(135deg, rgba(232, 106, 51, 0.14), rgba(255, 250, 243, 0.98));
+  border-color: var(--rose);
+  box-shadow: 0 8px 20px rgba(212, 82, 42, 0.14);
+}
+
+/* Player Editor inside Settings Modal */
+.player-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.player-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-editor-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 195, 145, 0.24);
+  background: rgba(12, 5, 9, 0.55);
+  color: var(--text-main);
+  font-size: 0.86rem;
+}
+
+[data-theme='light'] .player-editor-row input {
+  background: #ffffff;
+  border-color: rgba(155, 97, 56, 0.28);
+}
+
+.btn-remove-player {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 90, 58, 0.35);
+  background: rgba(232, 90, 58, 0.12);
+  color: #ff9c85;
+  flex-shrink: 0;
+}
+
+[data-theme='light'] .btn-remove-player {
+  color: #b33b1a;
+}
+
+.btn-add-player-row {
+  align-self: flex-start;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--gold-line);
+  background: transparent;
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.btn-add-player-row:hover {
+  background: rgba(245, 196, 105, 0.1);
+}
+
+.leaderboard-strip {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(245, 196, 105, 0.08);
+  border: 1px solid rgba(245, 196, 105, 0.22);
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
   .app-shell {

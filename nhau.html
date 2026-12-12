@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đêm Cạn Ly — Bốc Bài Vui Cho Hội Nhậu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      var sharedTheme = localStorage.getItem('dem_shared_theme');
+      var saved = JSON.parse(localStorage.getItem('dem_can_ly_v1') || '{}');
+      var activeTheme = sharedTheme || (saved && saved.theme);
+      if (activeTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="party-mode">
+  <!-- Ambient pub warm glow & subtle grain -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">🍻</span>
+        <div>
+          <h1 class="brand-title">Đêm Cạn Ly</h1>
+          <p class="brand-sub">Bốc bài cực vui cho hội bạn khi nhậu</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnTimerToggle" class="pill-btn timer-nav-btn" type="button" title="Đổi nhanh thời gian suy nghĩ">
+          <span>⏱</span> <span id="timerNavLabel">30s</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng hoặc Tối">
+          ☀
+        </button>
+        <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+          <span class="icon-sound-on">♪</span>
+        </button>
+        <button id="btnAddCard" class="pill-btn" type="button">
+          <span>＋</span> Thêm câu vui
+        </button>
+        <button id="btnHistory" class="pill-btn" type="button">
+          <span>🍻</span> Bảng nhậu <span id="historyBadge" class="badge">0</span>
+        </button>
+        <button id="btnSettings" class="icon-btn" title="Quản lý hội nhậu & thiết lập" aria-label="Quản lý hội nhậu và thiết lập">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Switcher (Cặp Đôi / Hội Nhậu) -->
+    <nav class="mode-switcher" aria-label="Chọn chế độ chơi">
+      <a href="index.html" class="mode-link">
+        <span>♡</span> Cặp Đôi · Đêm Trải Lòng
+      </a>
+      <a href="nhau.html" class="mode-link active" aria-current="page">
+        <span>🍻</span> Hội Nhậu · Đêm Cạn Ly
+      </a>
+    </nav>
+
+    <!-- Multi-Player Group Roster -->
+    <section class="group-section" aria-label="Danh sách thành viên bàn nhậu">
+      <div class="group-header-row">
+        <div class="group-turn-info">
+          <span>Lượt hiện tại:</span>
+          <strong id="activePlayerLabel">Thành viên 1</strong>
+        </div>
+        <div class="group-quick-actions">
+          <button id="btnRandomPlayer" class="mini-pill-btn" type="button" title="Quay ngẫu nhiên một người trong bàn">
+            🎲 Quay ngẫu nhiên
+          </button>
+          <button id="btnNextPlayer" class="mini-pill-btn" type="button" title="Chuyển sang người tiếp theo">
+            Người kế →
+          </button>
+          <button id="btnManageGroup" class="mini-pill-btn" type="button" title="Thêm hoặc sửa tên thành viên">
+            ＋ Thành viên
+          </button>
+        </div>
+      </div>
+      <div id="groupRoster" class="group-roster"></div>
+    </section>
+
+    <!-- Category Filter Bar -->
+    <nav class="category-bar" aria-label="Chọn chủ đề câu hỏi vui">
+      <div id="categoryList" class="category-scroll"></div>
+    </nav>
+
+    <!-- Main Stage: Card Table -->
+    <main class="stage">
+      <!-- Deck Status Row -->
+      <div class="deck-meta">
+        <span id="deckCounter" class="deck-counter">Còn 0 lá trong bộ bài</span>
+        <div class="deck-mode-chip" id="modeIndicator">
+          <span class="dot-wine"></span> Phạt rượu ngẫu nhiên: 1–3 ly
+        </div>
+      </div>
+
+      <!-- 3D Card Area -->
+      <div class="card-arena">
+        <div class="stack-card stack-back-2" aria-hidden="true"></div>
+        <div class="stack-card stack-back-1" aria-hidden="true"></div>
+
+        <!-- Active Flippable Card -->
+        <div id="playingCard" class="playing-card" role="button" tabindex="0" aria-label="Nhấn để bốc một lá bài mới">
+          <div class="card-inner">
+            <!-- Card Back -->
+            <div class="card-face card-back">
+              <div class="card-ornament top-left">✦</div>
+              <div class="card-ornament top-right">✦</div>
+              <div class="card-ornament bottom-left">✦</div>
+              <div class="card-ornament bottom-right">✦</div>
+
+              <div class="card-back-frame">
+                <div class="moon-emblem">🍻 ✦ 🥂</div>
+                <p class="card-back-kicker">BỘ BÀI HỘI NHẬU</p>
+                <h2 class="card-back-title">Đêm Cạn Ly</h2>
+                <p class="card-back-desc">
+                  Chạm để bốc một câu hỏi cực vui — khai thật cho cả bàn cười xỉu, hoặc cạn ngay 1–3 ly bia/rượu!
+                </p>
+                <span class="tap-hint">Chạm để bốc bài</span>
+              </div>
+            </div>
+
+            <!-- Card Front -->
+            <div class="card-face card-front">
+              <div class="card-front-header">
+                <span id="cardCategory" class="cat-tag">😂 Cười Xỉu &amp; Quê Độ</span>
+                <span id="cardDepth" class="depth-tag">Khá cay</span>
+              </div>
+
+              <!-- Thinking Countdown Timer -->
+              <div id="timerStrip" class="timer-strip" aria-live="polite">
+                <div class="timer-left">
+                  <div class="timer-ring-wrap">
+                    <svg class="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
+                      <circle class="timer-ring-bg" cx="18" cy="18" r="15.5"></circle>
+                      <circle id="timerRingProgress" class="timer-ring-fg" cx="18" cy="18" r="15.5"></circle>
+                    </svg>
+                    <span id="timerSeconds" class="timer-seconds">30</span>
+                  </div>
+                  <span id="timerStatus" class="timer-status">Thời gian suy nghĩ...</span>
+                </div>
+                <div class="timer-controls">
+                  <button id="btnTimerPause" class="timer-mini-btn" type="button" title="Tạm dừng / Tiếp tục (phím P)" aria-label="Tạm dừng hoặc tiếp tục đếm giờ">
+                    ⏸
+                  </button>
+                  <button id="btnTimerReset" class="timer-mini-btn" type="button" title="Đếm lại từ đầu" aria-label="Đếm lại thời gian">
+                    ↺
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-question-wrap">
+                <span class="quote-mark" aria-hidden="true">“</span>
+                <p id="cardQuestion" class="card-question">
+                  Nhấn "Bốc 1 lá bài" để khuấy động bàn nhậu ngay nào!
+                </p>
+                <p id="cardPromptHint" class="card-hint"></p>
+              </div>
+
+              <!-- Random 1-3 Drinks Penalty Box -->
+              <div id="fateBox" class="fate-box">
+                <div class="fate-header">
+                  <span class="fate-label" id="fateLabel">Nếu né câu hỏi — Phạt rượu ngẫu nhiên (1–3 ly)</span>
+                  <button id="btnRerollFate" class="reroll-btn" type="button" title="Quay lại số ly">
+                    ↻ Quay lại
+                  </button>
+                </div>
+                <div id="fateDisplay" class="fate-display">
+                  <div id="fateBadge" class="fate-badge">🍻</div>
+                  <div class="fate-content">
+                    <div id="fateTitle" class="fate-title">Đang quay số ly...</div>
+                    <div id="fateDesc" class="fate-desc"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Controls -->
+      <div class="controls-area">
+        <div id="drawControls" class="action-row">
+          <button id="btnDraw" class="btn-primary" type="button">
+            <span>🍻</span> Bốc 1 lá bài
+          </button>
+          <button id="btnShuffle" class="btn-secondary" type="button">
+            <span>⇄</span> Xào bài
+          </button>
+        </div>
+
+        <div id="resolveControls" class="action-row hidden">
+          <button id="btnAnswered" class="btn-soft-success" type="button">
+            <span>😄</span> Đã khai thật
+          </button>
+          <button id="btnTakeFate" class="btn-wine" type="button">
+            <span id="btnTakeFateIcon">🍻</span> <span id="btnTakeFateText">Uống 1 ly</span>
+          </button>
+          <button id="btnNextCard" class="btn-ghost" type="button" title="Bỏ qua và bốc lá khác">
+            Lá tiếp →
+          </button>
+        </div>
+      </div>
+
+      <p class="keyboard-tip">Mẹo: <kbd>Space</kbd> bốc bài · <kbd>R</kbd> quay lại số ly · <kbd>P</kbd> tạm dừng đếm giờ</p>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Settings & Group Management Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Thiết lập hội nhậu</h2>
+        <button class="modal-close" data-close="settingsModal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <span>Thành viên bàn nhậu (2–10 người)</span>
+          <div id="playerEditorList" class="player-editor-list"></div>
+          <button id="btnAddPlayerRow" class="btn-add-player-row" type="button">＋ Thêm người chơi</button>
+        </div>
+
+        <div class="field">
+          <span>Kiểu xoay lượt</span>
+          <select id="selectTurnMode">
+            <option value="sequential">Theo vòng lần lượt (1 → 2 → 3...)</option>
+            <option value="random">Quay ngẫu nhiên thành viên mỗi lượt 🎲</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span>Mức độ phạt bia/rượu (tất cả tính bằng ly)</span>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="penaltyMode" value="standard" checked />
+              <div>
+                <strong>🍻 Random 1–3 ly (Mặc định)</strong>
+                <small>Mỗi lá bài quay ngẫu nhiên mức phạt từ 1, 2 đến 3 ly.</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="penaltyMode" value="light" />
+              <div>
+                <strong>🥂 Khởi động — Random 1–2 ly</strong>
+                <small>Tối đa 2 ly mỗi lần để ngồi chơi lâu hơn.</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="penaltyMode" value="heavy" />
+              <div>
+                <strong>🔥 Tới bến — Random 2–3 ly</strong>
+                <small>Không có chuyện uống 1 ly — né câu hỏi là 2 đến 3 ly ngay!</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <span>Giao diện Sáng / Tối</span>
+          <select id="selectTheme">
+            <option value="dark">🌙 Giao diện Tối — Quán đêm ấm áp</option>
+            <option value="light">☀️ Giao diện Sáng — Giấy kem tươi sáng</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span>Đồng hồ đếm giờ suy nghĩ</span>
+          <select id="selectTimerDuration">
+            <option value="0">Tắt (Không giới hạn thời gian)</option>
+            <option value="20">20 giây — Cực nhanh &amp; gay cấn</option>
+            <option value="30" selected>30 giây — Chuẩn bàn nhậu (Khuyên dùng)</option>
+            <option value="45">45 giây — Thoải mái kể chuyện</option>
+            <option value="60">60 giây — Thư thả</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="checkAutoDrink" type="checkbox" />
+          <div>
+            <strong>Tự động chốt uống ly khi hết giờ</strong>
+            <small>Nếu tắt, hết giờ chỉ báo chuông và nhấp nháy nút uống để cả bàn tự quyết.</small>
+          </div>
+        </label>
+
+        <div class="divider"></div>
+
+        <div class="danger-row">
+          <div>
+            <strong>Làm mới bàn nhậu</strong>
+            <p class="muted-small">Xào lại toàn bộ bộ bài và đặt lại số ly về 0.</p>
+          </div>
+          <button id="btnResetGame" class="btn-danger-outline" type="button">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnSaveSettings" class="btn-primary full-width" type="button">Lưu thiết lập</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Question / Drink Card Modal -->
+  <div id="addCardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addCardTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addCardTitle">Thêm bài riêng cho hội mình</h2>
+        <button class="modal-close" data-close="addCardModal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tab-switch">
+          <button id="tabAddQuestion" class="tab-btn active" type="button">Thêm câu hỏi vui</button>
+          <button id="tabAddPenalty" class="tab-btn" type="button">Thêm thẻ phạt ly</button>
+        </div>
+
+        <div id="panelAddQuestion">
+          <label class="field">
+            <span>Chủ đề</span>
+            <select id="customCategory">
+              <option value="funny">😂 Cười Xỉu &amp; Quê Độ</option>
+              <option value="mostlikely">🫵 Ai Trong Bàn Này...</option>
+              <option value="neverhave">🥂 Chưa Bao Giờ Tôi...</option>
+              <option value="secrets">🕵️ Bóc Phốt &amp; Bí Mật</option>
+              <option value="wild">🔥 Hỏi Xoáy &amp; Tới Bến</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Câu hỏi vui bạn muốn thêm</span>
+            <textarea id="customQuestionText" rows="3" placeholder="Ví dụ: Ai trong bàn này từng ngủ quên trên bàn nhậu?"></textarea>
+          </label>
+          <label class="field">
+            <span>Gợi ý / câu chọc ghẹo (không bắt buộc)</span>
+            <input id="customHintText" type="text" placeholder="Ví dụ: Khai thật không là uống gấp đôi nhé!" />
+          </label>
+        </div>
+
+        <div id="panelAddPenalty" class="hidden">
+          <label class="field">
+            <span>Số ly bia/rượu phạt</span>
+            <select id="customPenaltyCups">
+              <option value="1">🍻 1 ly</option>
+              <option value="2">🍻🍻 2 ly</option>
+              <option value="3">🍻🍻🍻 3 ly</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tiêu đề thẻ phạt ly</span>
+            <input id="customPenaltyTitle" type="text" maxlength="60" placeholder="Ví dụ: Phạt 2 ly vì kể chuyện nhạt" />
+          </label>
+          <label class="field">
+            <span>Lời nhắn đi kèm (không bắt buộc)</span>
+            <textarea id="customPenaltyDesc" rows="3" placeholder="Ví dụ: Cả bàn hô 1-2-3 dzô rồi cạn sạch nhé!"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnSubmitCustom" class="btn-primary full-width" type="button">Thêm câu hỏi vào bộ bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History & Leaderboard Drawer -->
+  <div id="historyDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="historyTitle">Bảng nhậu đêm nay</h2>
+          <p class="muted-small" id="historySummary">Chưa có lá bài nào được ghi lại</p>
+        </div>
+        <button class="modal-close" data-close="historyDrawer" aria-label="Đóng">✕</button>
+      </div>
+      <div id="leaderboardStrip" class="leaderboard-strip"></div>
+      <div id="historyList" class="history-list">
+        <div class="empty-history">
+          <p>Những pha khai thật và số ly mỗi người đã uống sẽ được ghi lại tại đây.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data-nhau.js"></script>
+  <script src="nhau.js"></script>
+</body>
+</html>
